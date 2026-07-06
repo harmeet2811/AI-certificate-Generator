@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Certificate Generator Prototype</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #d97706;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        p {
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .control-panel {
+            background: var(--panel);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            flex: 1;
+            min-width: 320px;
+            max-width: 400px;
+        }
+
+        .preview-panel {
+            flex: 2;
+            min-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 6px;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: 2px solid var(--accent);
+            border-color: transparent;
+        }
+
+        .ai-badge {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #b45309;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #0f172a;
+        }
+
+        button.download-btn {
+            background-color: var(--accent);
+            margin-top: 15px;
+            max-width: 800px;
+        }
+
+        button.download-btn:hover {
+            background-color: #b45309;
+        }
+
+        canvas {
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            max-width: 100%;
+            height: auto;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AI Automated Certificate Generator</h1>
+    <p>Prototype Module v1.0 — Real-time Rendering & Processing</p>
+</header>
+
+<div class="container">
+    <div class="control-panel">
+        <div class="ai-badge">
+            ✨ <strong>AI Assistant Feature:</strong> Auto-populating verified dynamic fields.
+        </div>
+        
+        <div class="form-group">
+            <label for="recipientName">Recipient Name</label>
+            <input type="text" id="recipientName" value="Alex Morgan" placeholder="Enter full name">
+        </div>
+
+        <div class="form-group">
+            <label for="courseName">Course / Achievement Title</label>
+            <input type="text" id="courseName" value="Advanced Neural Networks & Deep Learning" placeholder="Enter course name">
+        </div>
+
+        <div class="form-group">
+            <label for="issuer">Issuing Organization / Authority</label>
+            <input type="text" id="issuer" value="Apex AI Academy" placeholder="Enter issuer name">
+        </div>
+
+        <div class="form-group">
+            <label for="certId">Certificate ID (AI Generated)</label>
+            <input type="text" id="certId" value="CERT-2026-A9F2" readonly style="background: #f1f5f9; cursor: not-allowed;">
+        </div>
+
+        <div class="form-group">
+            <label for="date">Issue Date</label>
+            <input type="date" id="date">
+        </div>
+
+        <div class="form-group">
+            <label for="theme">Design Template</label>
+            <select id="theme">
+                <option value="classic">Classic Corporate (Navy & Gold)</option>
+                <option value="modern">Modern Tech (Minimalist Charcoal)</option>
+            </select>
+        </div>
+
+        <button id="regenerateIdBtn" type="button">Simulate AI Verification Refresh</button>
+    </div>
+
+    <div class="preview-panel">
+        <canvas id="certificateCanvas" width="850" height="600"></canvas>
+        <button class="download-btn" id="downloadBtn">📥 Download Certificate (PNG)</button>
+    </div>
+</div>
+
+<script>
+    // Initialize standard fields
+    document.getElementById('date').valueAsDate = new Date();
+
+    const canvas = document.getElementById('certificateCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // DOM Elements
+    const inputName = document.getElementById('recipientName');
+    const inputCourse = document.getElementById('courseName');
+    const inputIssuer = document.getElementById('issuer');
+    const inputId = document.getElementById('certId');
+    const inputDate = document.getElementById('date');
+    const selectTheme = document.getElementById('theme');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const regenerateIdBtn = document.getElementById('regenerateIdBtn');
+
+    // Mock AI ID generation
+    function generateMockAIId() {
+        const chars = 'ABCDEF0123456789';
+        let result = 'CERT-2026-';
+        for (let i = 0; i < 4; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    // Canvas drawing logic
+    function drawCertificate() {
+        const name = inputName.value || "[Recipient Name]";
+        const course = inputCourse.value || "[Course Title]";
+        const issuer = inputIssuer.value || "[Issuing Entity]";
+        const id = inputId.value;
+        const rawDate = new Date(inputDate.value);
+        const formattedDate = rawDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const theme = selectTheme.value;
+
+        // Clear Canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Theme Definitions
+        let primaryColor = "#1e293b"; 
+        let accentColor = "#d97706";  
+        let bgColor = "#fcfbf7";
+
+        if (theme === "modern") {
+            primaryColor = "#0f172a";
+            accentColor = "#0284c7";
+            bgColor = "#ffffff";
+        }
+
+        // Draw Background
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw Elegant Borders
+        ctx.lineWidth = 20;
+        ctx.strokeStyle = primaryColor;
+        ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = accentColor;
+        ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+        // Draw Corner Decorative Elements
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(30, 30, 40, 4);
+        ctx.fillRect(30, 30, 4, 40);
+        ctx.fillRect(canvas.width - 70, 30, 40, 4);
+        ctx.fillRect(canvas.width - 34, 30, 4, 40);
+        ctx.fillRect(30, canvas.height - 34, 40, 4);
+        ctx.fillRect(30, canvas.height - 70, 4, 40);
+        ctx.fillRect(canvas.width - 70, canvas.height - 34, 40, 4);
+        ctx.fillRect(canvas.width - 34, canvas.height - 70, 4, 40);
+
+        // Typography Settings & Layout
+        ctx.textAlign = "center";
+
+        // Header Title
+        ctx.fillStyle = primaryColor;
+        ctx.font = "bold 34px Georgia, serif";
+        ctx.fillText("CERTIFICATE OF COMPLETION", canvas.width / 2, 110);
+
+        // Decorative Sub-line
+        ctx.fillStyle = "#64748b";
+        ctx.font = "italic 16px Arial, sans-serif";
+        ctx.fillText("This document certifies that", canvas.width / 2, 170);
+
+        // Recipient Name
+        ctx.fillStyle = primaryColor;
+        ctx.font = "bold 42px Georgia, serif";
+        ctx.fillText(name, canvas.width / 2, 230);
+
+        // Middle Text
+        ctx.fillStyle = "#64748b";
+        ctx.font = "italic 16px Arial, sans-serif";
+        ctx.fillText("has successfully met all required criteria and masterfully completed", canvas.width / 2, 285);
+
+        // Course/Achievement Title
+        ctx.fillStyle = accentColor;
+        ctx.font = "bold 26px Arial, sans-serif";
+        ctx.fillText(course, canvas.width / 2, 340);
+
+        // Verification Footer line
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(150, 420, 550, 1);
+
+        // Issue Date Details
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 14px Arial, sans-serif";
+        ctx.fillText("DATE OF ISSUANCE", canvas.width * 0.3, 460);
+        ctx.font = "16px Georgia, serif";
+        ctx.fillText(formattedDate, canvas.width * 0.3, 490);
+
+        // Authorized Authority Details
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 14px Arial, sans-serif";
+        ctx.fillText("AUTHORIZED SIGNATORY", canvas.width * 0.7, 460);
+        ctx.font = "italic 20px 'Brush Script MT', cursive, Georgia, serif";
+        ctx.fillStyle = primaryColor;
+        ctx.fillText(issuer, canvas.width * 0.7, 495);
+
+        // Cryptographic/AI ID tag at the base
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px monospace";
+        ctx.fillText(`Verification ID: ${id} • Tamper-proof Prototype Ledger Seal Enabled`, canvas.width / 2, 550);
+    }
+
+    // Event Listeners for Real-Time Updates
+    [inputName, inputCourse, inputIssuer, inputDate, selectTheme].forEach(element => {
+        element.addEventListener('input', drawCertificate);
+    });
+
+    regenerateIdBtn.addEventListener('click', () => {
+        inputId.value = generateMockAIId();
+        drawCertificate();
+    });
+
+    // Handle Download Event
+    downloadBtn.addEventListener('click', () => {
+        const imageURI = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `Certificate-${inputName.value.replace(/\s+/g, '-') || 'Download'}.png`;
+        link.href = imageURI;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+
+    // Initial Trigger on load
+    drawCertificate();
+</script>
+
+</body>
+</html>
